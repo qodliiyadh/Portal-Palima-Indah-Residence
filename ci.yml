@@ -1,0 +1,36 @@
+name: CI — pemeriksaan keamanan & kualitas
+
+on:
+  pull_request:
+  push:
+    branches-ignore: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Larang rahasia di repository (service_role / JWT / password)
+        run: |
+          if grep -RInE "service_role|SUPABASE_SERVICE|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}" \
+               --include="*.html" --include="*.js" --include="*.json" --include="*.yml" --include="*.sql" . \
+               --exclude-dir=.git --exclude="ci.yml"; then
+            echo "::error::Ditemukan kemungkinan kunci rahasia. Hapus & rotasi kunci di Supabase."; exit 1
+          fi
+
+      - name: Pastikan semua tabel punya RLS (cek berkas migrasi)
+        run: |
+          grep -q "enable row level security" supabase/migrations/008_rls_policies.sql
+
+      - name: Pastikan urutan migrasi tidak bolong
+        run: |
+          ls supabase/migrations | sed -n 's/^\([0-9]\{3\}\)_.*/\1/p' | awk 'BEGIN{n=0}{n++; if ($1+0!=n){print "Urutan migrasi tidak berurutan di " $1; exit 1}}'
+
+      - name: Pemeriksaan dasar index.html
+        run: |
+          test -s index.html
+          grep -q "<title>" index.html

@@ -1,4 +1,4 @@
-name: Deploy Palima Indah Portal to GitHub Pages
+name: Deploy Portal Palima Indah ke GitHub Pages
 
 on:
   push:
@@ -21,14 +21,32 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Susun folder publikasi (_site) — hanya berkas web, TANPA supabase/ docs/ .github/
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp index.html _site/404.html
+          [ -d assets ] && cp -r assets _site/ || true
+          # Opsional: config.js dari Repository Variables (BUKAN secret; anon key memang publik).
+          # JANGAN PERNAH memakai kunci "service" (kunci admin Supabase) di sini.
+          if [ -n "${{ vars.SUPABASE_URL }}" ]; then
+            cat > _site/config.js <<CFG
+          window.PIR_CONFIG = { SUPABASE_URL: "${{ vars.SUPABASE_URL }}", SUPABASE_ANON_KEY: "${{ vars.SUPABASE_ANON_KEY }}" };
+          CFG
+          fi
+          touch _site/.nojekyll
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
-      - name: Deploy to GitHub Pages
+          path: "_site"
+
+      - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
