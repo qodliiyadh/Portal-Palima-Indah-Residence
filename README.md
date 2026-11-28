@@ -1,14 +1,19 @@
 # Portal Palima Indah Residence (RT 04 / RW 08 Serang)
 
-Aplikasi WebApp & Landing Page terpadu dengan dukungan **Supabase** dan **GitHub Pages**.
+WebApp RT + landing page berbasis **Supabase** & **GitHub Pages**.
+Mulai dari **`docs/00-INDEX.md`** — berisi hasil audit, peta dokumen, dan urutan kerja.
 
-## Langkah Penerapan ke Supabase
-1. Buat project baru di [Supabase](https://supabase.com).
-2. Buka menu **SQL Editor**, salin isi file `supabase/schema.sql`, lalu klik **Run**.
-3. Buat akun pengurus di **Authentication > Users** (misal `admin@palimaindah.id`).
-4. Salin **Project URL** dan **anon public key** ke menu **5. Pengaturan Umum** di dalam WebApp.
+| Dokumen | Topik |
+|---|---|
+| [docs/01-SUPABASE.md](docs/01-SUPABASE.md) | Database, Auth, Storage, RLS |
+| [docs/02-GITHUB.md](docs/02-GITHUB.md) | Repo, Pages, CI, alur kerja |
+| [docs/03-MODUL.md](docs/03-MODUL.md) | 7 modul & skema |
+| [docs/04-AKSES-ADMIN.md](docs/04-AKSES-ADMIN.md) | 6 peran & matriks akses |
+| [docs/05-FITUR.md](docs/05-FITUR.md) | Katalog fitur & roadmap |
 
-## Langkah Penerapan ke GitHub Pages
-1. Unggah `index.html`, `README.md`, `supabase/schema.sql`, dan `.github/workflows/deploy-pages.yml` ke repository GitHub Anda.
-2. Buka **Settings > Pages > Source**, pilih **GitHub Actions**.
-3. Setiap push ke branch `main` otomatis mempublikasikan portal Anda.
+## Penerapan cepat
+1. Supabase: buat proyek → SQL Editor → jalankan `supabase/migrations/001…009` berurutan → `supabase/seed.sql` → buat Super Admin.
+2. GitHub: unggah repo → Settings → Pages → Source **GitHub Actions** → push ke `main`.
+3. Tutup celah login lokal di `index.html` (lihat `docs/04-AKSES-ADMIN.md` §6) **sebelum** dipakai warga.
+
+> Jangan pernah menaruh `service_role` key di repo atau HTML.
